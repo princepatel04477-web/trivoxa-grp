@@ -60,7 +60,7 @@ const AXIAL_TILT = (23.4 * Math.PI) / 180; // Earth-accurate axial tilt
 const PARALLAX_MAX = (4 * Math.PI) / 180; // max ±4° mouse parallax offset
 
 // Overall formation size. FORMATION_SCALE enlarges the hero globe and the flat
-// shapes (ship / container / eagle) 1.6×. The ports globe holds at PORTS_SCALE
+// shapes (ship / container) 1.6×. The ports globe holds at PORTS_SCALE
 // (its prior size) so it stays beside the global-presence copy rather than
 // overrunning it. Both are applied via points.scale in the render loop.
 const FORMATION_SCALE = 1.6;
@@ -980,7 +980,7 @@ ${
         holder.rotation.x += (pointer.y * PARALLAX_MAX - holder.rotation.x) * kParallax;
         holder.rotation.y += (pointer.x * PARALLAX_MAX - holder.rotation.y) * kParallax;
       } else if (currentFlat) {
-        // LOCKED formation (trade map / eagle logo / cargo plane). The centroid
+        // LOCKED formation (trade map / cargo ship / container). The centroid
         // must not drift, rotate, or breathe — ease all residual motion to zero.
         points.rotation.y += (0 - points.rotation.y) * kSettle;
         points.rotation.x += (0 - points.rotation.x) * kSettle;
@@ -1107,8 +1107,8 @@ ${
   // and hero assembly below already use.
   const R = globeRadius; // nominal shape radius in world units
 
-  // Build this page's shapes. Async only because home's eagle beat decodes its
-  // PNG alpha channel; every other builder resolves immediately.
+  // Build this page's shapes. Every builder resolves synchronously now that no
+  // shape decodes an image; the signature is kept async so one that needs to can.
   const shapes = await buildShapes(shapeKeys, shapeCtx);
   if (globeBuilt) shapes.set("globe", globeBuilt.shape);
 

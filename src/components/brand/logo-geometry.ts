@@ -2,8 +2,9 @@
  * Trivoxa logo geometry — THE single source of truth for the mark.
  *
  * Contour-traced from the brand raster masters (`/images/trivoxa-logo.png` and
- * `/images/trivoxa-eagle.png`) at quarter scale, so the vector is the same
- * silhouette the particle system samples for its closing eagle — not a redraw.
+ * `/images/trivoxa-eagle.png`) at quarter scale — the true silhouette, not a
+ * redraw. Those rasters are now the mark's provenance only: the particle field
+ * no longer samples them (it ends on each page's own form, never on the logo).
  * Every viewBox is tight to the ink (no baked padding), which is what lets one
  * height token produce an identical size and left offset in every slot.
  *

@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { buildGlobeGeometry } from "../globe-geometry";
-import { sampleAlphaMask, sampleParts } from "./sample";
+import { sampleParts } from "./sample";
 import type { Shape, ShapeContext } from "./types";
 
 /**
@@ -80,45 +80,4 @@ export function buildContainer({ count, R }: ShapeContext): Shape {
   return shape;
 }
 
-/** The brand mark asset the eagle beat samples. */
-const EAGLE_ASSET = "/images/trivoxa-eagle.png";
-
-/**
- * Silhouette width in world units per unit of viewport scale. Deliberately modest:
- * the mark should sit in generous open space behind the CTA copy, not fill the frame.
- */
-const EAGLE_WIDTH = 17;
-
-/** Faint ambient drift once settled, as a fraction of the nominal radius. */
-const EAGLE_DRIFT = 0.03;
-
-/**
- * Sampling decodes a PNG and walks its pixels, so the result is cached per
- * (count, viewport-scale) pair for the session: a route change or a Strict Mode
- * remount reuses the buffer instead of re-decoding.
- */
-const eagleCache = new Map<string, Promise<Shape>>();
-
-/**
- * The Trivoxa eagle, built from the mark's PNG alpha channel — the brand itself
- * rendered in grains.
- *
- * This is the HOME page's CTA beat only. The scrubbed pages (Group, Businesses,
- * Global Presence, Insights, Careers) each end on their own final content stage;
- * they no longer converge into a shared eagle finale.
- *
- * Callers get a fresh Shape object but share the underlying sampled buffer —
- * nothing mutates stage data after it is built.
- */
-export function buildEagle(ctx: ShapeContext): Promise<Shape> {
-  const key = `${ctx.count}:${ctx.S}`;
-  let pending = eagleCache.get(key);
-  if (!pending) {
-    pending = sampleAlphaMask(EAGLE_ASSET, "eagle", EAGLE_WIDTH * ctx.S, ctx.count).then(
-      (shape) => ({ ...shape, drift: ctx.R * EAGLE_DRIFT })
-    );
-    eagleCache.set(key, pending);
-  }
-  return pending.then((shape) => ({ ...shape }));
-}
 

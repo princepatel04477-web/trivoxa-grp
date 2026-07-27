@@ -43,7 +43,7 @@ export default function Home() {
       <MobileNav />
       <ContactModal />
 
-      {/* 1 · Hero — particle eagle */}
+      {/* 1 · Hero — particle globe */}
       <HeroSection />
       <div className="section-divider" />
 
@@ -79,7 +79,7 @@ export default function Home() {
       <CareersPreview />
       <div className="section-divider" />
 
-      {/* 8 · Final CTA — particle eagle outline */}
+      {/* 8 · Final CTA — no particle formation; the field is hidden from here */}
       <FinalCta />
 
       {/* 9 · Footer */}

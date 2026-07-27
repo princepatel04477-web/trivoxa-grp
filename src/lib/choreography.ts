@@ -49,16 +49,16 @@ export const PARTICLE_PALETTE = {
  * Home — a deliberate, sparse sequence:
  *   globe (hero) → vessel (trust) → container (about) → [hidden: business arms
  *   + industries] → ports globe (global presence) → [hidden: values / insights
- *   / careers] → eagle (CTA) → dimmed eagle (footer).
+ *   / careers / CTA / footer].
  *
  * The field is faded out across the content-dense sections on purpose, so it
- * never competes with the copy.
+ * never competes with the copy, and it stays out once the ports globe has had
+ * its moment. Home ends on its own last content form like every other route —
+ * it does not convert into the brand mark at the CTA.
  */
 export const HOME: Omit<SceneConfig, "onDegrade"> = {
   hero: "globe",
   ports: true,
-  // Home closes on the eagle through its own beat list (.hp-cta), and is the only
-  // route that does — the scrubbed pages each end on their own final content stage.
   palette: PARTICLE_PALETTE,
   beats: [
     // Trust ("A sourcing partner, not just a supplier directory") — a cargo
@@ -79,18 +79,14 @@ export const HOME: Omit<SceneConfig, "onDegrade"> = {
       ports: true,
       onLeaveBack: { opacity: 0 }, // scrolling up into the carousel
     },
-    // Values / Insights / Careers — NO animation. Keep the field hidden.
+    // Values / Insights / Careers / CTA / Footer — NO animation. The field is
+    // hidden here and stays hidden: this is the last beat on the page.
+    //
+    // There is deliberately no footer beat bringing it back to a dim wash. That
+    // beat existed to keep the closing eagle from fighting the footer copy; with
+    // no eagle to hold, restoring any opacity would simply fade the stale ports
+    // globe back in behind the CTA — an artifact, not a finale.
     { trigger: ".hp-values", opacity: 0 },
-    // Final CTA — the Trivoxa eagle, in grains, behind the copy.
-    { trigger: ".hp-cta", shape: "eagle", sweep: 0 },
-    // Footer — hold the eagle but drop it to a dim wash so footer copy stays
-    // fully legible; scrolling back up restores full opacity.
-    {
-      trigger: ".footer",
-      opacity: 0.18,
-      fadeDuration: 0.8,
-      onLeaveBack: { opacity: 1, fadeDuration: 0.5 },
-    },
   ],
 };
 

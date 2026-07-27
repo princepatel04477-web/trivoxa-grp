@@ -16,10 +16,10 @@
  * docs/research/ANIMATION_CHOREOGRAPHY.md.
  */
 
-import { buildCargoShip, buildContainer, buildEagle, buildGlobeShape } from "./home";
+import { buildCargoShip, buildContainer, buildGlobeShape } from "./home";
 import type { Shape, ShapeContext } from "./types";
 
-export type ShapeKey = "globe" | "cargo-ship" | "container" | "eagle";
+export type ShapeKey = "globe" | "cargo-ship" | "container";
 
 type Builder = (ctx: ShapeContext) => Shape | Promise<Shape>;
 
@@ -30,7 +30,6 @@ type Builder = (ctx: ShapeContext) => Shape | Promise<Shape>;
 const BUILDERS: Record<Exclude<ShapeKey, "globe">, Builder> = {
   "cargo-ship": buildCargoShip,
   container: buildContainer,
-  eagle: buildEagle,
 };
 
 /**
