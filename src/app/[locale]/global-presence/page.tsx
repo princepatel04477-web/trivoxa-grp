@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "@/app/styles/global-presence-page.css";
 import "@/app/styles/signature-canvas.css";
+import "@/app/styles/globe-morph.css";
 import TrivoxaShell from "@/components/trivoxa/TrivoxaShell";
 import { PageHero, Section, Checklist, CtaBand } from "@/components/trivoxa/ui";
-import PresenceGlobe from "@/components/presence/PresenceGlobe";
+import GlobeMorph from "@/components/presence/GlobeMorph";
 import PresenceStats from "@/components/presence/PresenceStats";
 import LazyCrane from "@/components/LazyCrane";
 
@@ -13,9 +14,9 @@ export const metadata: Metadata = {
     "Trivoxa Group connects opportunities across borders through an expanding network of suppliers, partners, and clients.",
 };
 
-/** `slug` drives the `#region-*` anchor each lane carries — those ids are what the
- *  particle field's regionCues hang off, so each cluster illuminates as its row
- *  scrolls up. See GLOBAL_PRESENCE in src/lib/choreography.ts. */
+/** `slug` drives the `#region-*` anchor each lane carries. These were the scroll
+ *  cues that illuminated each cluster on the particle map; that map is gone, but
+ *  the ids stay as stable in-page anchors. */
 const regions = [
   { slug: "europe", icon: "🇪🇺", title: "Europe", description: "Textiles, building materials, and professional services for established and emerging European markets.", categories: ["Textiles", "Building Materials", "Professional Services"] },
   { slug: "middle-east", icon: "🕌", title: "Middle East", description: "Building materials, agriculture, and consumer goods for fast-growing Gulf and regional markets.", categories: ["Building Materials", "Agriculture", "Consumer Goods"] },
@@ -96,14 +97,6 @@ const why = [
 export default function GlobalPresencePage() {
   return (
     <TrivoxaShell>
-      {/* Signature animation: one persistent canvas behind every section. The
-          particle globe in the hero unwraps into the flat world map across
-          Overview → Network, then holds flat while the regions illuminate and the
-          trade routes draw. */}
-      <div className="gp-canvas" aria-hidden="true">
-        <PresenceGlobe />
-      </div>
-
       <PageHero
         eyebrow="Global Presence"
         title="Connecting Opportunities Across Borders."
@@ -121,15 +114,19 @@ export default function GlobalPresencePage() {
         }
       />
 
-      {/* Interactive Global Network — the section the unwrap resolves into. It is
-          deliberately sparse and tall (see .presence-network in signature-canvas.css): the
-          particle field flattening from globe to world map behind it IS the
-          content, and the unwrap needs the scroll distance to breathe.
+      {/* Interactive Global Network — the page's globe lives here now, in the flow,
+          rather than on a full-viewport canvas behind every section.
 
-          This replaces the inline <WorldMap> SVG that used to sit in the Regions
-          section below. Two world maps on one page — a small static one inside a
-          full-viewport live one — read as a mistake, and the live field is the map
-          the rest of the page's choreography depends on. */}
+          It used to be the particle field: a WebGL globe that unwrapped into the
+          flat world map as the reader scrolled, illuminated each region in turn,
+          and drew the trade-route arcs. That has been replaced by the GlobeMorph
+          embed, which carries its own globe↔map control. The choreography that
+          hung off the particle field (scroll-scrubbed unwrap, per-region
+          illumination, route arcs, drag-to-spin) retires with it — see the note in
+          components/presence/GlobeMorph.tsx on what the embed is and is not.
+
+          Still only ONE map on this page. The inline <WorldMap> SVG that used to
+          sit in the Regions section was removed for that reason and stays removed. */}
       <section className="tvx-section presence-network" id="global-network">
         <div className="container">
           <span className="tvx-eyebrow">Interactive Global Network</span>
@@ -137,10 +134,11 @@ export default function GlobalPresencePage() {
           <div className="tvx-lead">
             <p>
               The same network, seen two ways — a connected world, and the flat map
-              of the lanes that hold it together. Drag the globe above to turn it;
-              keep scrolling to lay it flat.
+              of the lanes that hold it together. Use the control on the globe to
+              move between them.
             </p>
           </div>
+          <GlobeMorph className="presence-network__globe" />
         </div>
       </section>
 

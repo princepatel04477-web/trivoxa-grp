@@ -1,0 +1,24 @@
+/* Globe Morph — the third-party embed (see components/presence/GlobeMorph.tsx).
+   No colour is declared here: the frame's own palette is passed to it as query
+   params resolved from the site tokens, and the box behind it takes the canvas
+   ground token so the seam is invisible while the frame is still loading. */
+
+.globe-morph {
+  position: relative;
+  width: 100%;
+  /* The embed is authored at 800×450, so it is held to that ratio rather than a
+     fixed height — a letterboxed globe reads as broken. */
+  aspect-ratio: 16 / 9;
+  min-height: 180px;
+  background-color: var(--bg);
+  overflow: hidden;
+}
+
+.globe-morph__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
