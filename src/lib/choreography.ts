@@ -4,10 +4,13 @@
  * The scene's beat list, kept here rather than inline in the route file so the
  * sequence is legible in one place.
  *
- * Five routes run a particle field: home (discrete beats) plus Group, Global
- * Presence, Insights and Careers (scrubbed stages). Those four no longer mount a
- * GLSL shader background — it sits on the same fixed z-index:-1 layer, and running
- * both would mean two WebGL contexts competing per page.
+ * Five routes run a particle field: home (discrete beats) plus Group, Businesses,
+ * Insights and Careers (scrubbed stages). Those four no longer mount a GLSL shader
+ * background — it sits on the same fixed z-index:-1 layer, and running both would
+ * mean two WebGL contexts competing per page.
+ *
+ * Global Presence used to be a sixth; it now carries the GlobeMorph embed instead
+ * (see the note where its config used to be).
  */
 
 import {
@@ -19,7 +22,6 @@ import {
   buildCareersStages,
   buildCareersPhase,
 } from "./shapes";
-import { buildPresenceGeo, REGION } from "./shapes/presence";
 import type { SceneConfig } from "./particle-scene";
 
 /**
@@ -143,74 +145,20 @@ export const GROUP: Omit<SceneConfig, "onDegrade"> = {
   mobileOpacityCap: 0.3,
 };
 
-/**
- * Global Presence — the globe unwraps into the world map.
+/*
+ * Global Presence no longer runs a particle field.
  *
- * This page runs the engine's GEO mode rather than its stage-buffer mode: every
- * stage is the same points at the same lat/lon, and a single `bend` uniform turns
- * them into a sphere (1) or a flat equirectangular map (0). So the signature
- * unwrap ships no position buffers and costs one float per frame — which is what
- * makes holding 60fps THROUGH the unwrap a property of the design rather than
- * something to tune afterwards.
+ * It used to own the engine's GEO mode: one point set at fixed lat/lon with a
+ * single `bend` uniform turning it from sphere to flat equirectangular map, plus
+ * per-region illumination cues and the trade-route arcs. All of that was replaced
+ * by the GlobeMorph embed, which carries its own globe/map control — see
+ * src/components/presence/GlobeMorph.tsx.
  *
- *   globe (hero, Global Overview)
- *     → UNWRAP to the flat map (Interactive Global Network) — the signature moment
- *     → held flat while the regional clusters illuminate in sequence (Regions)
- *     → held flat while the trade-route arcs draw between hubs (Trade & Operations)
- *     → routes settle, particles relax to drift (Growing Across Borders → CTA)
- *
- * The globe hero is locked: stage 0 is spherical, slow-spinning and draggable, and
- * nothing here flattens it before the reader reaches the Network section.
+ * The engine still supports geo mode (geoStages, regionCues, routes, draggable)
+ * and shapes/presence.ts still builds the field; nothing reaches them now. Left in
+ * place rather than deleted so the particle map can be restored without rebuilding
+ * it, but treat them as unreachable until something mounts a geo config again.
  */
-export const GLOBAL_PRESENCE: Omit<SceneConfig, "onDegrade"> = {
-  buildGeoField: ({ count }) => buildPresenceGeo(count),
-  geoStages: [
-    // Hero + Global Overview — the globe, spherical and spinning.
-    { name: "globe", bend: 1 },
-    // THE unwrap. Everything after this is the map.
-    { name: "map", bend: 0 },
-    // Regions: held flat. The illumination is driven by regionCues, not by bend.
-    { name: "map-regions", bend: 0 },
-    // Trade & Operations: still flat, routes drawn.
-    { name: "map-routes", bend: 0, routes: true },
-    // Close: routes settle out and the flat map converges into the shared eagle.
-    // `eagle: true` blends the analytic unwrap toward the sampled mark (see the
-    // uEagleBlend path in particle-scene) — geo mode has no position buffers of
-    // its own, so this is how the finale reaches it.
-    { name: "eagle", bend: 0, drift: 0.2, eagle: true },
-  ],
-  stageBindings: [
-    // → unwrap, scrubbed across the Overview→Network span. The longest binding on
-    //   the page on purpose: this is the moment worth giving room to.
-    { trigger: "#global-overview", start: "top center", endTrigger: "#global-network", end: "bottom center" },
-    // → hold flat into the Regions section
-    { trigger: "#regions", start: "top bottom", end: "top center" },
-    // → hold flat into Trade & Operations
-    { trigger: "#trade-operations", start: "top bottom", end: "top center" },
-    // → relax
-    { trigger: "#growing", start: "top center", endTrigger: ".tvx-cta", end: "top center" },
-  ],
-  // One cue per region row, fired as each scrolls up into view.
-  regionCues: [
-    { trigger: "#region-europe", region: REGION.EUROPE },
-    { trigger: "#region-middle-east", region: REGION.MIDDLE_EAST },
-    { trigger: "#region-africa", region: REGION.AFRICA },
-    { trigger: "#region-north-america", region: REGION.NORTH_AMERICA },
-    { trigger: "#region-south-america", region: REGION.SOUTH_AMERICA },
-    { trigger: "#region-asia-pacific", region: REGION.ASIA_PACIFIC },
-    // Clear the highlight once the reader is past the regional breakdown, so the
-    // routes section starts from an evenly-lit map.
-    { trigger: "#trade-operations", region: REGION.NONE },
-  ],
-  motion: "geo",
-  routes: true,
-  draggable: true,
-  palette: PARTICLE_PALETTE,
-  fieldOpacity: 0.55,
-  // Compact form, generous open space around it (see the brief's density note).
-  formationScale: 0.82,
-  mobileOpacityCap: 0.32,
-};
 
 /**
  * Insights — a single point of light expanding into an intelligence network.

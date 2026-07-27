@@ -19,19 +19,24 @@
   pointer-events: none;
 }
 
-/* Global Presence — the section the globe→map unwrap resolves into. Tall on
-   purpose: the unwrap is scrubbed from the Overview section's centre to this
-   section's bottom, so this height IS the animation's duration. Sparse on purpose
-   too — the particle field flattening behind it is the content. */
+/* Global Presence — the section that holds the page's globe.
+
+   It was tall and empty on purpose while the globe was the full-viewport particle
+   field scrubbing behind it. The globe now sits IN this section (the GlobeMorph
+   embed), so the section no longer has to reserve scroll distance for an animation
+   it doesn't drive — it just needs to fit its own content. */
 .presence-network {
-  min-height: 92vh;
   display: flex;
   align-items: center;
 }
 
+.presence-network__globe {
+  margin-top: 2.5rem;
+}
+
 @media (max-width: 767px) {
-  .presence-network {
-    min-height: 70vh;
+  .presence-network__globe {
+    margin-top: 1.75rem;
   }
 }
 
