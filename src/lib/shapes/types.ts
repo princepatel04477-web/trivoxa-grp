@@ -11,7 +11,7 @@ export interface Shape {
   /** Interleaved xyz target positions, length count*3. */
   data: Float32Array;
   /**
-   * Flat silhouettes (the eagle, fanned planes, concentric rings) breathe and
+   * Flat silhouettes (the process chain, fanned planes, concentric rings) breathe and
    * follow the cursor instead of spinning on Y — a side-on spin would collapse
    * them to a line.
    */

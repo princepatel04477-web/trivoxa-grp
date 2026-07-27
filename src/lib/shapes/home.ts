@@ -7,7 +7,6 @@
 import * as THREE from "three";
 import { buildGlobeGeometry } from "../globe-geometry";
 import { sampleParts } from "./sample";
-import { buildEagleStage } from "./eagle";
 import type { Shape, ShapeContext } from "./types";
 
 /**
@@ -81,11 +80,4 @@ export function buildContainer({ count, R }: ShapeContext): Shape {
   return shape;
 }
 
-/**
- * The Trivoxa eagle, built from the mark's PNG alpha channel — the brand
- * itself rendered in grains. Every page resolves into this at its CTA beat.
- */
-export function buildEagle(ctx: ShapeContext): Promise<Shape> {
-  return buildEagleStage(ctx);
-}
 

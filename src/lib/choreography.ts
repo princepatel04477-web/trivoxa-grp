@@ -11,7 +11,6 @@
  */
 
 import {
-  withEagleFinale,
   buildBusinessesStages,
   buildGroupStages,
   buildInsightsStages,
@@ -50,16 +49,16 @@ export const PARTICLE_PALETTE = {
  * Home — a deliberate, sparse sequence:
  *   globe (hero) → vessel (trust) → container (about) → [hidden: business arms
  *   + industries] → ports globe (global presence) → [hidden: values / insights
- *   / careers] → eagle (CTA) → dimmed eagle (footer).
+ *   / careers / CTA / footer].
  *
  * The field is faded out across the content-dense sections on purpose, so it
- * never competes with the copy.
+ * never competes with the copy, and it stays out once the ports globe has had
+ * its moment. Home ends on its own last content form like every other route —
+ * it does not convert into the brand mark at the CTA.
  */
 export const HOME: Omit<SceneConfig, "onDegrade"> = {
   hero: "globe",
   ports: true,
-  // Home already closes on the eagle through its beat list (.hp-cta), so it needs
-  // no finale appended — but it resolves its colour from the same tokens.
   palette: PARTICLE_PALETTE,
   beats: [
     // Trust ("A sourcing partner, not just a supplier directory") — a cargo
@@ -80,18 +79,14 @@ export const HOME: Omit<SceneConfig, "onDegrade"> = {
       ports: true,
       onLeaveBack: { opacity: 0 }, // scrolling up into the carousel
     },
-    // Values / Insights / Careers — NO animation. Keep the field hidden.
+    // Values / Insights / Careers / CTA / Footer — NO animation. The field is
+    // hidden here and stays hidden: this is the last beat on the page.
+    //
+    // There is deliberately no footer beat bringing it back to a dim wash. That
+    // beat existed to keep the closing eagle from fighting the footer copy; with
+    // no eagle to hold, restoring any opacity would simply fade the stale ports
+    // globe back in behind the CTA — an artifact, not a finale.
     { trigger: ".hp-values", opacity: 0 },
-    // Final CTA — the Trivoxa eagle, in grains, behind the copy.
-    { trigger: ".hp-cta", shape: "eagle", sweep: 0 },
-    // Footer — hold the eagle but drop it to a dim wash so footer copy stays
-    // fully legible; scrolling back up restores full opacity.
-    {
-      trigger: ".footer",
-      opacity: 0.18,
-      fadeDuration: 0.8,
-      onLeaveBack: { opacity: 1, fadeDuration: 0.5 },
-    },
   ],
 };
 
@@ -107,15 +102,17 @@ export const HOME: Omit<SceneConfig, "onDegrade"> = {
  *   one cell (hero, Who We Are)
  *     → three interlocked, accent on the founding node (Foundation → Our Story)
  *     → six in an orbital ring (The Trivoxa Way → Leadership)
- *     → the complete mesh, connections drawn in (Business Ecosystem — the climax,
- *       held through the section rather than passed through)
- *     → relaxed drift, hex silhouette persisting (Looking Ahead → CTA)
+ *     → the complete mesh, connections drawn in (Business Ecosystem — the climax)
+ *
+ * The mesh is the page's closing state: once it resolves at the ecosystem diagram
+ * it is held, connections lit, through Looking Ahead and the CTA, relaxing into the
+ * stage's own faint ambient drift rather than morphing again.
  *
  * The stage buffers come from buildGroupStages, called by the scene with the pool
  * size it settled on for this device tier.
  */
 export const GROUP: Omit<SceneConfig, "onDegrade"> = {
-  buildStages: withEagleFinale(buildGroupStages),
+  buildStages: buildGroupStages,
   // Bound to the page's own section ids rather than to added marker elements, so
   // a trigger boundary is always exactly a section boundary.
   stageBindings: [
@@ -124,10 +121,8 @@ export const GROUP: Omit<SceneConfig, "onDegrade"> = {
     // → six cells, orbital ring
     { trigger: "#trivoxa-way", start: "top center", endTrigger: "#leadership", end: "center center" },
     // → complete mesh. Resolves by the time the ecosystem diagram is centred,
-    //   then holds: nothing starts again until Looking Ahead.
+    //   then holds for the rest of the page — this is where the sequence ends.
     { trigger: "#ecosystem", start: "top bottom", end: "center center" },
-    // → the shared eagle finale, converging behind the CTA
-    { trigger: "#looking-ahead", start: "top center", endTrigger: ".group-cta-wrap", end: "top center" },
   ],
   motion: "planar",
   palette: PARTICLE_PALETTE,
@@ -157,7 +152,10 @@ export const GROUP: Omit<SceneConfig, "onDegrade"> = {
  *     → UNWRAP to the flat map (Interactive Global Network) — the signature moment
  *     → held flat while the regional clusters illuminate in sequence (Regions)
  *     → held flat while the trade-route arcs draw between hubs (Trade & Operations)
- *     → routes settle, particles relax to drift (Growing Across Borders → CTA)
+ *
+ * The routed map is the page's closing state: it is held, arcs drawn, through
+ * Growing Across Borders and the CTA on its own faint ambient drift. Nothing
+ * morphs after the routes land.
  *
  * The globe hero is locked: stage 0 is spherical, slow-spinning and draggable, and
  * nothing here flattens it before the reader reaches the Network section.
@@ -171,13 +169,9 @@ export const GLOBAL_PRESENCE: Omit<SceneConfig, "onDegrade"> = {
     { name: "map", bend: 0 },
     // Regions: held flat. The illumination is driven by regionCues, not by bend.
     { name: "map-regions", bend: 0 },
-    // Trade & Operations: still flat, routes drawn.
+    // Trade & Operations: still flat, routes drawn. The page's final state — the
+    // settled map with its network, held from here to the footer.
     { name: "map-routes", bend: 0, routes: true },
-    // Close: routes settle out and the flat map converges into the shared eagle.
-    // `eagle: true` blends the analytic unwrap toward the sampled mark (see the
-    // uEagleBlend path in particle-scene) — geo mode has no position buffers of
-    // its own, so this is how the finale reaches it.
-    { name: "eagle", bend: 0, drift: 0.2, eagle: true },
   ],
   stageBindings: [
     // → unwrap, scrubbed across the Overview→Network span. The longest binding on
@@ -185,10 +179,9 @@ export const GLOBAL_PRESENCE: Omit<SceneConfig, "onDegrade"> = {
     { trigger: "#global-overview", start: "top center", endTrigger: "#global-network", end: "bottom center" },
     // → hold flat into the Regions section
     { trigger: "#regions", start: "top bottom", end: "top center" },
-    // → hold flat into Trade & Operations
+    // → hold flat into Trade & Operations, where the routes draw and the sequence
+    //   ends. Growing Across Borders and the CTA hold this state.
     { trigger: "#trade-operations", start: "top bottom", end: "top center" },
-    // → relax
-    { trigger: "#growing", start: "top center", endTrigger: ".tvx-cta", end: "top center" },
   ],
   // One cue per region row, fired as each scrolls up into view.
   regionCues: [
@@ -220,7 +213,9 @@ export const GLOBAL_PRESENCE: Omit<SceneConfig, "onDegrade"> = {
  *     → nodes organise into an interconnected web, connections drawing between
  *       related nodes (Featured, first half)
  *     → full density: a calm editorial lattice (Featured, second half)
- *     → the lattice converges into the shared eagle behind the CTA (CTA)
+ *
+ * The lattice is the page's closing state: it holds, connections lit, behind the
+ * CTA on its own faint ambient drift.
  *
  * SECTION MAPPING NOTE. The brief lists five sections; this page has four blocks.
  * There is no "All Insights" listing — no articles are published yet, and the page
@@ -236,7 +231,7 @@ export const GLOBAL_PRESENCE: Omit<SceneConfig, "onDegrade"> = {
  * letting individual grains twinkle. Nothing here is energetic.
  */
 export const INSIGHTS: Omit<SceneConfig, "onDegrade"> = {
-  buildStages: withEagleFinale(buildInsightsStages),
+  buildStages: buildInsightsStages,
   // Coherent per-node pulse phase — the nodes breathe, the grains don't twinkle.
   buildPhase: buildInsightsPhase,
   stageBindings: [
@@ -244,15 +239,18 @@ export const INSIGHTS: Omit<SceneConfig, "onDegrade"> = {
     { trigger: "#categories", start: "top 80%", end: "bottom center" },
     // → nodes organise into the connected web
     { trigger: "#featured", start: "top 75%", end: "center center" },
-    // → full density lattice, across the back half of the same section
+    // → full density lattice, across the back half of the same section. The last
+    //   morph on the page; the CTA holds this state.
     { trigger: "#featured", start: "center center", end: "bottom 70%" },
-    // → the shared eagle finale, converging behind the CTA
-    { trigger: ".tvx-cta", start: "top bottom", end: "center center" },
   ],
   // The strokes start arriving as the web organises (mid-stage-2) and are still
-  // completing through the densification (stage 3), then fade out as the eagle
-  // takes over — the closing mark stands alone. The default envelope would have
-  // finished the strokes before the lattice even formed.
+  // completing through the densification, landing exactly as the lattice reaches
+  // full density at stage 3. The default envelope would have finished them before
+  // the lattice even formed.
+  //
+  // No fade: the lattice is now the page's final state, so the network stays lit
+  // rather than dissolving. The fade window is parked past the end of the timeline
+  // (which clamps at 3) to say that structurally.
   linkEnvelope: { drawFrom: 1.55, drawTo: 3.0, fadeFrom: 3.45, fadeTo: 4.0 },
   motion: "planar",
   palette: PARTICLE_PALETTE,
@@ -272,7 +270,9 @@ export const INSIGHTS: Omit<SceneConfig, "onDegrade"> = {
  *     → a second forms and connects to it (Our Culture)
  *     → silhouettes multiply into a connected cluster (Areas We're Growing)
  *     → full formation: a network of figures as one organisation (Open Roles)
- *     → the team converges into the shared eagle behind the CTA, then faint drift
+ *
+ * The full formation is the page's closing state: the assembled team holds,
+ * connections lit, through Hiring Process and the CTA on faint ambient drift.
  *
  * SECTION MAPPING NOTE. The brief's "Values / life-at-Trivoxa" beat has no section
  * on this page — values live on the Group page, and Careers runs Culture → Where
@@ -288,21 +288,24 @@ export const INSIGHTS: Omit<SceneConfig, "onDegrade"> = {
  * same token pair every other page resolves.
  */
 export const CAREERS: Omit<SceneConfig, "onDegrade"> = {
-  buildStages: withEagleFinale(buildCareersStages),
+  buildStages: buildCareersStages,
   buildPhase: buildCareersPhase,
   stageBindings: [
     // → a second silhouette forms and connects
     { trigger: "#culture", start: "top 80%", end: "bottom center" },
     // → multiply into a connected cluster
     { trigger: "#areas", start: "top 80%", end: "bottom center" },
-    // → full formation, behind the open roles
+    // → full formation, behind the open roles. The last morph on the page; the
+    //   hiring process and CTA hold this state.
     { trigger: "#opportunities", start: "top bottom", end: "center center" },
-    // → the shared eagle finale, converging behind the CTA
-    { trigger: ".tvx-cta", start: "top bottom", end: "center center" },
   ],
   // The first connection draws as the second figure arrives (mid-morph into stage
   // 1) and the network keeps completing all the way to the full formation, so the
   // organisation visibly wires itself together rather than appearing pre-wired.
+  //
+  // No fade: the full team is now the page's final state, so the network stays
+  // lit. The fade window is parked past the end of the timeline (which clamps at
+  // 3) to say that structurally.
   linkEnvelope: { drawFrom: 0.6, drawTo: 3.0, fadeFrom: 3.4, fadeTo: 4.0 },
   motion: "planar",
   palette: PARTICLE_PALETTE,
@@ -322,7 +325,9 @@ export const CAREERS: Omit<SceneConfig, "onDegrade"> = {
  *       lighter and networked, with the accent marking the divide (Our Divisions)
  *     → resolves into a left-to-right PROCESS CHAIN: source → coordinate →
  *       verify → deliver (How We Work)
- *     → converges into the shared eagle behind the CTA (Why Trivoxa → CTA)
+ *
+ * The process chain is the page's closing state: it holds through Why Trivoxa and
+ * the CTA on its own faint ambient drift.
  *
  * The continuity requirement is met in the geometry rather than here: the cube's
  * points are sorted by x once, and every later stage partitions that ordering into
@@ -330,16 +335,15 @@ export const CAREERS: Omit<SceneConfig, "onDegrade"> = {
  * grain crossing another. See src/lib/shapes/businesses.ts.
  */
 export const BUSINESSES: Omit<SceneConfig, "onDegrade"> = {
-  buildStages: withEagleFinale(buildBusinessesStages),
+  buildStages: buildBusinessesStages,
   stageBindings: [
     // → the cube loosens
     { trigger: "#overview", start: "top 80%", end: "bottom center" },
     // → cleaves into the two divisions
     { trigger: "#divisions", start: "top 80%", end: "center center" },
-    // → resolves into the process chain
+    // → resolves into the process chain. The last morph on the page; Why Trivoxa
+    //   and the CTA hold this state.
     { trigger: "#process", start: "top 80%", end: "center center" },
-    // → the shared eagle finale, converging behind the CTA
-    { trigger: "#why", start: "top center", endTrigger: ".tvx-cta", end: "top center" },
   ],
   motion: "planar",
   palette: PARTICLE_PALETTE,

@@ -66,9 +66,9 @@ export default function BusinessesPage() {
   return (
     <TrivoxaShell>
       {/* Signature animation: one persistent canvas behind every section. A solid
-          cube loosens, cleaves into the two divisions, resolves into the process
-          chain, then converges into the shared eagle. Replaces the GLSL shader
-          background this page used to carry — one WebGL context per page. */}
+          cube loosens, cleaves into the two divisions, and resolves into the
+          process chain, which it holds. Replaces the GLSL shader background this
+          page used to carry — one WebGL context per page. */}
       <div className="gp-canvas" aria-hidden="true">
         <BusinessesCube />
       </div>

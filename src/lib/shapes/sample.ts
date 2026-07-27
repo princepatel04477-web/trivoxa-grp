@@ -33,3 +33,4 @@ export function sampleParts(parts: THREE.BufferGeometry[], name: string, count: 
   parts.forEach((g) => g.dispose());
   return sampleGeometry(merged, name, count);
 }
+
