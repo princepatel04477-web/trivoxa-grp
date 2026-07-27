@@ -4,7 +4,7 @@
  * The page's argument is structural — one organisation, two divisions, four
  * process steps — so the form starts as the most closed shape available and opens
  * up in stages: solid cube → loosened → two clusters → a left-to-right process
- * chain → the shared eagle.
+ * chain, which is where it ends.
  *
  * CONTINUITY IS THE CONSTRAINT HERE. "Particles travel, never teleport" is not
  * something the engine can give you — it lerps whatever two buffers it is handed,
@@ -301,7 +301,7 @@ export function buildBusinessesStages(ctx: ShapeContext): Shape[] {
     { drift: R * 0.016 }
   );
 
-  // No closing stage here: withEagleFinale appends the shared eagle, so the chain
-  // converges into the brand mark behind the CTA.
+  // The chain is the closing stage: it is held behind Why Trivoxa and the CTA on
+  // its own faint drift, with nothing morphing after it.
   return [solid, loosened, divisions, process];
 }

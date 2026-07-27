@@ -48,7 +48,6 @@ export async function buildShapes(
 }
 
 export { buildGlobeShape };
-export { buildEagleStage, withEagleFinale } from "./eagle";
 export { buildBusinessesStages } from "./businesses";
 export { buildGroupStages } from "./group";
 export { buildInsightsStages, buildInsightsPhase } from "./insights";

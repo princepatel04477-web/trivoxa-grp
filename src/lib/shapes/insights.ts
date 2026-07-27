@@ -213,9 +213,8 @@ export function buildInsightsStages(ctx: ShapeContext): Shape[] {
   // one the reader is on when the strokes finish arriving (see linkEnvelope).
   lattice.links = web.links;
 
-  // No closing stage here: the shared eagle finale is appended by withEagleFinale
-  // (see src/lib/shapes/eagle.ts), so the lattice dissolves into the brand mark
-  // behind the CTA rather than into a page-specific drift.
+  // The lattice is the closing stage: it is held behind the CTA, connections still
+  // lit, on its own faint drift rather than morphing into anything further.
   return [point, scattered, web, lattice];
 }
 

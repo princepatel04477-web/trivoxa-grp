@@ -11,7 +11,6 @@ import {
 } from "./shapes";
 import { TradeArcs } from "./trade-arcs";
 import { readToken, tokenColor, type ColorToken } from "./design-tokens";
-import { buildEagleStage } from "./shapes/eagle";
 import { TRADE_CITIES } from "@/data/trade-cities";
 import type { GeoField } from "./shapes/presence";
 import { createPerfHud, isPerfHudEnabled } from "./perf-hud";
@@ -144,12 +143,6 @@ export interface GeoStage {
   drift?: number;
   /** Trade-route overlay visible while this stage is settled. */
   routes?: boolean;
-  /**
-   * Converge into the shared eagle finale. Geo mode derives position analytically
-   * and has no stage buffers, so the closing mark arrives as a separate target
-   * buffer (aEagle) blended in by uEagleBlend — see the vertex shader.
-   */
-  eagle?: boolean;
 }
 
 /** Region highlight bound to a scroll position — one entry per regional cluster. */
@@ -453,18 +446,12 @@ export async function createParticleScene(config: SceneConfig): Promise<Particle
   // must exist before the material compiles.
   const geoData = geoMode ? new Float32Array(count * 2) : null;
   const regionData = geoMode ? new Float32Array(count) : null;
-  // Shared eagle finale for geo pages: a second target buffer the analytic
-  // position blends toward, since geo mode has no stage buffers of its own.
-  const eagleData = geoMode ? new Float32Array(count * 3) : null;
-  if (geoData && regionData && eagleData) {
+  if (geoData && regionData) {
     geometry.setAttribute("aGeo", new THREE.BufferAttribute(geoData, 2));
     geometry.setAttribute("aRegion", new THREE.BufferAttribute(regionData, 1));
-    geometry.setAttribute("aEagle", new THREE.BufferAttribute(eagleData, 3));
   }
   /** 1 = sphere, 0 = flat map. THE unwrap driver — the only thing the CPU writes. */
   const uBend = { value: 1 };
-  /** 0 = the page's own form, 1 = fully converged into the shared eagle mark. */
-  const uEagleBlend = { value: 0 };
   /** Sphere radius / plane scale in world units per radian (isometric unwrap). */
   const uGeoR = { value: globeRadius };
   const uActiveRegion = { value: 0 };
@@ -504,7 +491,6 @@ export async function createParticleScene(config: SceneConfig): Promise<Particle
       shader.uniforms.uGeoR = uGeoR;
       shader.uniforms.uActiveRegion = uActiveRegion;
       shader.uniforms.uRegionActive = uRegionActive;
-      shader.uniforms.uEagleBlend = uEagleBlend;
     }
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -533,8 +519,6 @@ ${
         uniform float uGeoR;
         uniform float uActiveRegion;
         uniform float uRegionActive;
-        attribute vec3 aEagle;
-        uniform float uEagleBlend;
 
         // Sphere → plane unwrap.
         //
@@ -588,10 +572,7 @@ ${
         float t = mix(uProgress, staggered, uStagger);
 ${
   geoMode
-    ? `        // The map converges into the shared eagle finale. Blending the
-        // analytic position toward a sampled target keeps geo mode's one-float
-        // cost intact through the closing morph too.
-        vec3 transformed = mix(unwrap(aGeo, uBend), aEagle, uEagleBlend);
+    ? `        vec3 transformed = unwrap(aGeo, uBend);
         // Regional illumination. The active cluster lifts and everything else —
         // including the ocean shell, which carries region 0 — drops well back, so
         // even a small region (the Middle East box is ~2% of the land points)
@@ -1126,8 +1107,8 @@ ${
   // and hero assembly below already use.
   const R = globeRadius; // nominal shape radius in world units
 
-  // Build this page's shapes. Async only because the eagle decodes its PNG
-  // alpha channel; every other builder resolves immediately.
+  // Build this page's shapes. Async only because home's eagle beat decodes its
+  // PNG alpha channel; every other builder resolves immediately.
   const shapes = await buildShapes(shapeKeys, shapeCtx);
   if (globeBuilt) shapes.set("globe", globeBuilt.shape);
 
@@ -1150,14 +1131,6 @@ ${
     (geometry.attributes.aLayer as THREE.BufferAttribute).needsUpdate = true;
     accentAAttr.needsUpdate = true;
     accentBAttr.needsUpdate = true;
-  }
-
-  // Shared eagle finale for a geo page. Sampled once per session and cached, so a
-  // route change or a remount reuses the buffer.
-  if (geoMode && eagleData && geoStages?.some((g) => g.eagle)) {
-    const eagle = await buildEagleStage(shapeCtx);
-    eagleData.set(eagle.data);
-    (geometry.attributes.aEagle as THREE.BufferAttribute).needsUpdate = true;
   }
 
   // Trade-route overlay. Built at unit radius (its marker geometry is sized for
@@ -1493,11 +1466,7 @@ ${
     const dA = a.drift ?? 0;
     const dB = b.drift ?? 0;
     driftTarget = dA + (dB - dA) * f;
-    // The shared eagle finale. Interpolated on the same fraction as bend and
-    // drift, so the map dissolves into the mark rather than switching to it.
-    uEagleBlend.value = (a.eagle ? 1 : 0) + ((b.eagle ? 1 : 0) - (a.eagle ? 1 : 0)) * f;
-    // Whichever stage the reader is closer to owns the overlay. The routes fade
-    // out as the eagle takes over — the closing mark stands alone.
+    // Whichever stage the reader is closer to owns the overlay.
     setRoutes(f > 0.5 ? !!b.routes : !!a.routes);
     // Sequence the route draw against the scroll, so arcs grow outward from Surat
     // as the reader moves through the section rather than on a timer of their own.
@@ -1591,16 +1560,12 @@ ${
   if (geoStages?.length) {
     material.opacity = heroOpacity;
     if (reducedMotion) {
-      // Reduced motion resting state: the FLAT map, already unwrapped, with Surat,
-      // every route drawn and every label visible. No unwrap, no spin, no drift —
-      // TradeArcs' own reduced-motion path draws the network in one go.
-      //
-      // The eagle is then held as the page's final state once the reader reaches the
-      // CTA, switched instantly by a single trigger below rather than morphed. That
-      // keeps both halves of the brief: nothing animates, but the closing signature
-      // is still the state the page ends on.
+      // Reduced motion resting state: the page's own final stage, static — the
+      // FLAT map, already unwrapped, with Surat, every route drawn and every label
+      // visible. No unwrap, no spin, no drift; TradeArcs' own reduced-motion path
+      // draws the network in one go. Nothing is bound to scroll, so this is the
+      // state for the whole page, CTA included.
       uBend.value = 0;
-      uEagleBlend.value = 0;
       driftTarget = 0;
       setRoutes(true);
     } else {
@@ -1613,19 +1578,26 @@ ${
     currentFlat = false;
   } else if (stages?.length) {
     if (reducedMotion) {
-      // Reduced motion settles on the LAST stage, which is the shared eagle
-      // finale on every page — the closing signature, static. No assemble, no
-      // scroll morph, no drift; the trigger branch below is skipped entirely.
+      // Reduced motion settles on the LAST stage — this page's own final content
+      // form (the connected hex mesh, the portfolio process chain, the knowledge
+      // lattice, the full team), static. No assemble, no scroll morph, no drift;
+      // the trigger branch below is skipped entirely.
       const settled = stages[stages.length - 1];
       snapTo(settled.data, settled.accent);
       currentFlat = !!settled.flat;
       currentIsGlobe = false;
       driftTarget = 0;
       spinYTarget = 0;
-      // The eagle finale carries no connections, so the link layer stays down —
-      // drawing a network over the closing mark would be nonsense.
-      uDraw.value = 0;
-      linkTargetAlpha = 0;
+      // Those final forms are networks, so their connections belong to the settled
+      // state and are drawn in full rather than left dark. The identity check is
+      // the honest guard: linkMesh was built from stages[linkStageIndex].links, so
+      // lighting it is only correct when the settled stage carries that same graph
+      // (it either IS that stage or shares its buffer). A page whose closing form
+      // had a different network would get no strokes instead of the wrong ones.
+      const settledLinks =
+        linkStageIndex >= 0 && settled.links === stages[linkStageIndex].links;
+      uDraw.value = settledLinks ? 1 : 0;
+      linkTargetAlpha = settledLinks ? 1 : 0;
       material.opacity = heroOpacity;
     } else {
       assembleInto(stages[0]);
@@ -1646,8 +1618,9 @@ ${
   // a beat list (see SceneConfig). The field only forms a shape at a handful of
   // narrative beats and is faded out everywhere else, so it never competes with
   // content-heavy sections. Every page follows the same grammar: a thesis shape
-  // in the hero, one or two development beats, then a resolve into the eagle at
-  // the CTA — which is what makes five separate choreographies read as one site.
+  // in the hero, one or two development beats, then a resolve into the page's own
+  // fullest form, which it holds behind the CTA — the shared grammar is what makes
+  // separate choreographies read as one site.
   // See docs/research/ANIMATION_CHOREOGRAPHY.md.
   // (Horizontal placement `side` is computed above via computeSide() and kept
   // current on resize — see handleResize.)
@@ -1722,29 +1695,6 @@ ${
 
       ScrollTrigger.refresh();
       return; // stage pages don't use the beat system below
-    }
-    if (geoStages && reducedMotion) {
-      // The one exception to "reduced motion binds nothing": an instant, untweened
-      // swap to the eagle at the CTA, so the page still ends on the shared mark.
-      const finale = stageBindings[stageBindings.length - 1];
-      const eagleStageExists = geoStages.some((g) => g.eagle);
-      if (finale && eagleStageExists) {
-        const st = ScrollTrigger.create({
-          trigger: finale.endTrigger ?? finale.trigger,
-          start: finale.end ?? "top center",
-          onEnter: () => {
-            uEagleBlend.value = 1;
-            setRoutes(false);
-          },
-          onLeaveBack: () => {
-            uEagleBlend.value = 0;
-            setRoutes(true);
-          },
-        });
-        instanceScrollTriggers.push(st);
-        ScrollTrigger.refresh();
-      }
-      return;
     }
     if (stages || geoStages) return; // reduced motion on a stage page: nothing to bind
 

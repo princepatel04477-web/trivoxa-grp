@@ -3,8 +3,8 @@
  *
  * The Group page's signature form is a hex lattice that subdivides as the reader
  * descends — one clean cell, then three interlocked, then six in an orbital
- * ring, then the complete mesh with its connections drawn in, then a relaxed
- * drift that keeps a faint silhouette. The through-line is that it is always
+ * ring, then the complete mesh with its connections drawn in, which it holds on
+ * a relaxed drift for the rest of the page. The through-line is that it is always
  * ONE structure, never a set of separate objects: cells share edges and corners,
  * and the particles dusting a shared edge are a single deduplicated run rather
  * than two outlines laid on top of each other. That is what makes the field read
